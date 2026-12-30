@@ -221,4 +221,5 @@ class MeasurementOut(ORM):
 class MeasurementAction(BaseModel):
     action: str = Field(pattern="^(validate|correct|reject|reset)$")
     value: float | None = None
+    unit: str | None = None  # unité de la valeur corrigée (canonique ou alternative) ; absente = canonique
     context: list[str] | None = None

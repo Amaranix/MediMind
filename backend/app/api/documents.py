@@ -50,6 +50,7 @@ from app.services import storage
 from app.services.audit import audit
 from app.services.ingestion import job as ingestion_job  # noqa: F401 - enregistre la tâche ingest_document
 from app.services.ingestion.job import refresh_document_status
+from app.services.ingestion.normalize import candidate_units
 from app.services.jobs import create_job, run_job
 from app.services.referential import get_referential
 
@@ -240,11 +241,19 @@ def act_on_measurement(body: MeasurementAction, m: Measurement = Depends(get_mea
     if body.action == "correct":
         if body.value is None:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Indiquez la valeur corrigée.")
-        lo, hi = ref.parameter(m.parameter_code).plausible
-        if not lo <= body.value <= hi:
+        p = ref.parameter(m.parameter_code)
+        units = candidate_units(p)
+        unit = body.unit or p.unit
+        if unit not in units:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
-                                f"Valeur hors des bornes plausibles ({lo} à {hi} {m.unit}).")
-        m.value = body.value
+                                f"Unité inconnue pour ce paramètre : {unit} (possibles : {', '.join(units)}).")
+        value = round(body.value * units[unit], 6)  # conversion vers l'unité canonique, comme à l'extraction
+        lo, hi = p.plausible
+        if not lo <= value <= hi:
+            shown = f"{lo} à {hi} {p.unit}" + (f", soit {lo / units[unit]:g} à {hi / units[unit]:g} {unit}"
+                                               if unit != p.unit else "")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Valeur hors des bornes plausibles ({shown}).")
+        m.value = value
         if body.context is not None:
             unknown = set(body.context) - set(ref.contexts)
             if unknown:

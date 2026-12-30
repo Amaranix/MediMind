@@ -95,6 +95,20 @@ def test_correction_is_bounded_and_audited(client, db):
     assert r.json()["validation_status"] == "rejected"
 
 
+def test_correction_in_document_unit_is_converted(client, db):
+    """Le médecin saisit la valeur dans l'unité du document (ici g/L) : elle est stockée dans l'unité canonique."""
+    h, pid = setup(client, db)
+    doc_id = upload(client, h, pid, lab_pdf(BILAN)).json()[0]["document_id"]
+    ms = {m["parameter_code"]: m for m in client.get(f"/api/documents/{doc_id}/measurements", headers=h).json()}
+    url = f"/api/measurements/{ms['HB']['id']}"
+    r = client.patch(url, headers=h, json={"action": "correct", "value": 141, "unit": "g/L"})
+    assert r.status_code == 200 and r.json()["value"] == 14.1 and r.json()["unit"] == "g/dL"
+    r = client.patch(url, headers=h, json={"action": "correct", "value": 1.41})  # sans unité : canonique (g/dL)
+    assert r.status_code == 422 and "g/dL" in r.json()["detail"]
+    r = client.patch(url, headers=h, json={"action": "correct", "value": 1, "unit": "mg/L"})
+    assert r.status_code == 422 and "Unité inconnue" in r.json()["detail"]
+
+
 def test_user_date_wins_and_mismatch_is_reported(client, db):
     h, pid = setup(client, db)
     doc_id = upload(client, h, pid, lab_pdf(BILAN), exam_date="2026-08-20").json()[0]["document_id"]

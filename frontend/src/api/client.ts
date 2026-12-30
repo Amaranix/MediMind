@@ -152,7 +152,7 @@ export type UploadResult = {
   document_id: string | null;
   job_id: string | null;
 };
-export type ParameterDef = { code: string; name: string; unit: string; category: string };
+export type ParameterDef = { code: string; name: string; unit: string; category: string; alt_units: Record<string, number> };
 export type Referential = {
   version: string;
   contexts: Record<string, string>;

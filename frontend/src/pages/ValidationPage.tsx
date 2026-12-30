@@ -143,12 +143,15 @@ function ClinicalItems({ docId, active, onFocus, onChanged }: {
   );
 }
 
-function Row({ m, name, contexts, active, onFocus, onAct }: {
-  m: Measurement; name: string; contexts: Record<string, string>; active: boolean;
-  onFocus: () => void; onAct: (body: { action: string; value?: number; context?: string[] }) => Promise<void>;
+function Row({ m, name, units, contexts, active, onFocus, onAct }: {
+  m: Measurement; name: string; units: string[]; contexts: Record<string, string>; active: boolean;
+  onFocus: () => void; onAct: (body: { action: string; value?: number; unit?: string; context?: string[] }) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(String(m.value).replace(".", ","));
+  // Par défaut, la correction se saisit dans l'unité imprimée sur le document (si elle est connue).
+  const fromDoc = m.printed_unit != null && m.printed_value != null && units.includes(m.printed_unit);
+  const [unit, setUnit] = useState(fromDoc ? m.printed_unit! : m.unit);
+  const [value, setValue] = useState(String(fromDoc ? m.printed_value : m.value).replace(".", ","));
   const [ctx, setCtx] = useState<string[]>(m.context);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -160,7 +163,7 @@ function Row({ m, name, contexts, active, onFocus, onAct }: {
     const v = Number(value.replace(",", "."));
     if (!Number.isFinite(v)) return setError("Saisissez un nombre.");
     try {
-      await onAct({ action: "correct", value: v, context: ctx });
+      await onAct({ action: "correct", value: v, unit, context: ctx });
       setEditing(false);
       setError(null);
     } catch (e) {
@@ -196,11 +199,15 @@ function Row({ m, name, contexts, active, onFocus, onAct }: {
         {editing && (
           <div className="mt-2 space-y-2">
             <div className="flex items-center gap-2">
-              <label className="sr-only" htmlFor={`v-${m.id}`}>Valeur corrigée en {m.unit}</label>
+              <label className="sr-only" htmlFor={`v-${m.id}`}>Valeur corrigée</label>
               <input id={`v-${m.id}`} autoFocus className="field w-28" inputMode="decimal" value={value}
                 onChange={(e) => setValue(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") void save(); if (e.key === "Escape") setEditing(false); }} />
-              <span className="text-sm text-ink-2">{m.unit}</span>
+              <label className="sr-only" htmlFor={`u-${m.id}`}>Unité</label>
+              <select id={`u-${m.id}`} className="field w-auto py-1 text-sm" value={unit} onChange={(e) => setUnit(e.target.value)}>
+                {units.map((u) => <option key={u} value={u}>{u}</option>)}
+              </select>
+              {unit !== m.unit && <span className="text-[12.5px] text-ink-3">converti en {m.unit} à l'enregistrement</span>}
             </div>
             <fieldset className="flex flex-wrap gap-3 text-sm">
               <legend className="sr-only">Contexte de la mesure</legend>
@@ -252,6 +259,8 @@ export function ValidationPage() {
   const clinQ = useQuery({ queryKey: ["clinical", docId], queryFn: () => api<Clinical>(`/documents/${docId}/clinical`) });
   const [active, setActive] = useState<string | null>(null);
   const names = useMemo(() => Object.fromEntries((ref?.parameters ?? []).map((p) => [p.code, p.name])), [ref]);
+  const unitsOf = useMemo(() => Object.fromEntries((ref?.parameters ?? []).map((p) =>
+    [p.code, [p.unit, ...Object.keys(p.alt_units ?? {})]])), [ref]);
   const doc = docQ.data;
   const ms = msQ.data ?? [];
 
@@ -270,7 +279,7 @@ export function ValidationPage() {
   });
   const bulk = useMutation({ mutationFn: () => post<MedDocument>(`/documents/${docId}/validate-confident`), onSuccess: refresh });
 
-  async function act(id: string, body: { action: string; value?: number; context?: string[] }) {
+  async function act(id: string, body: { action: string; value?: number; unit?: string; context?: string[] }) {
     await patch<Measurement>(`/measurements/${id}`, body);
     refresh();
     // passer à la prochaine valeur en attente
@@ -353,6 +362,7 @@ export function ValidationPage() {
           <div className="max-h-[calc(100vh-240px)] overflow-y-auto">
             {ms.map((m) => (
               <Row key={m.id + m.validation_status + m.value} m={m} name={names[m.parameter_code] ?? m.parameter_code}
+                units={unitsOf[m.parameter_code] ?? [m.unit]}
                 contexts={ref?.contexts ?? {}} active={m.id === active} onFocus={() => setActive(m.id)}
                 onAct={(body) => act(m.id, body)} />
             ))}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avancement MediMind AI</title><style>
+:root { --bg:#f6f8f7; --card:#fff; --ink:#1d2421; --muted:#5f6b66; --line:#dfe6e2;
+        --accent:#1b5e3a; --soft:#e6f1ea; --todo:#c9d3ce; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121614; --card:#1b201e; --ink:#e7ecea;
+        --muted:#9aa7a1; --line:#2c3430; --accent:#5cbf86; --soft:#1f3328; --todo:#3a4440; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+main { max-width:980px; margin:0 auto; padding:24px 16px 48px; }
+header { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+header img { height:52px; background:#fff; padding:4px; border-radius:6px; }
+h1 { margin:0; font-size:22px; color:var(--accent); } h2 { font-size:16px; margin:28px 0 10px; }
+.muted { color:var(--muted); font-size:13px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:20px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.big { font-size:28px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+.bar { height:8px; background:var(--todo); border-radius:4px; overflow:hidden; margin-top:8px; }
+.bar > i { display:block; height:100%; background:var(--accent); }
+.weeks { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
+.week { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card); }
+.week.done { border-color:var(--accent); }
+.week.current { background:var(--soft); border:2px solid var(--accent); }
+.week.todo { opacity:.6; }
+.week b { display:block; } .tag { font-size:12px; font-weight:600; color:var(--accent); }
+.week.todo .tag { color:var(--muted); }
+table { width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:13px; color:var(--muted); }
+.st { white-space:nowrap; font-weight:600; color:var(--accent); }
+.st.wip { color:#b26b00; }
+ul { margin:0; padding-left:20px; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+</style></head><body><main>
+<header><img src="assets/logoEmsi.jpeg" alt="EMSI"><div><h1>Avancement du projet – MediMind AI</h1>
+<div class="muted">État au rapport n°7 (23 décembre 2026) · Lamzouri Ishak – Amrani Ismail · Encadrant : M. Chergui Adil</div></div></header>
+<section class="kpis">
+<div class="card"><div class="muted">Semaine</div><div class="big">7 / 7</div>
+<div class="bar"><i style="width:100%"></i></div></div>
+<div class="card"><div class="muted">Phases de la roadmap présentées</div><div class="big">11 / 11 · 100 %</div>
+<div class="bar"><i style="width:100%"></i></div></div>
+<div class="card"><div class="muted">Tâches de la semaine terminées</div><div class="big">7 / 7</div>
+<div class="bar"><i style="width:100%"></i></div></div>
+</section>
+<h2>Calendrier des rapports</h2><div class="weeks"><div class="week done"><span class="tag">Présenté</span><b>S1 · 11/11</b>Cadrage, jeu de données, environnement<div class="muted">Phase(s) 0</div></div><div class="week done"><span class="tag">Présenté</span><b>S2 · 18/11</b>Données et socle applicatif<div class="muted">Phase(s) 1, 2</div></div><div class="week done"><span class="tag">Présenté</span><b>S3 · 25/11</b>Ingestion ; courbes, tendances, alertes<div class="muted">Phase(s) 3, 4</div></div><div class="week done"><span class="tag">Présenté</span><b>S4 · 02/12</b>Imagerie, fiche, tableau de bord (MVP)<div class="muted">Phase(s) 5, 6</div></div><div class="week done"><span class="tag">Présenté</span><b>S5 · 09/12</b>Compléments, qualité, évaluation finale<div class="muted">Phase(s) 7, 8, 9</div></div><div class="week done"><span class="tag">Présenté</span><b>S6 · 16/12</b>Livrables et soutenance<div class="muted">Phase(s) 10</div></div><div class="week current"><span class="tag">Dernier rapport</span><b>S7 · 23/12</b>Recette et version finale<div class="muted">Recette</div></div></div>
+<h2>Objectif de la semaine 7</h2><p>Cette dernière semaine visait la recette de l’application (vérifier chaque fonctionnalité dans les conditions d’un utilisateur), les corrections qui en découlent et la version finale.</p>
+<h2>Travaux réalisés</h2><table><tr><th>Tâche</th><th>Description</th><th>Statut</th></tr><tr><td><b>Tutoriel de recette</b></td><td>Guide de test de 26 pages, illustré de captures réelles : parcours complet de la connexion à l’administration (dépôt, validation, évolution, alertes, radiographies, fiche, assistant, suppression), avec une liste de contrôle par section.</td><td class="st">Terminé</td></tr><tr><td><b>Recette de l’application</b></td><td>Parcours complet du tutoriel sur le patient fictif A01, remis à son état initial entre deux passages par le script de démonstration.</td><td class="st">Terminé</td></tr><tr><td><b>Correction : unités à la validation</b></td><td>Le médecin peut désormais corriger une valeur dans l’unité imprimée sur le document (ex. créatinine 0,94 mg/dL) ; conversion automatique vers l’unité de référence (9,4 mg/L) et bornes plausibles affichées dans les deux unités (décision T41, test automatisé ajouté).</td><td class="st">Terminé</td></tr><tr><td><b>Limite documentée : assistant</b></td><td>Une question hors sujet peut faire remonter des passages peu pertinents (similarité juste au-dessus du seuil de 0,83) ; limite consignée dans le rapport.</td><td class="st">Terminé</td></tr><tr><td><b>Fiche technique</b></td><td>Document de synthèse : architecture, technologies retenues et alternatives écartées, décisions clés, résultats chiffrés, limites et questions probables du jury.</td><td class="st">Terminé</td></tr><tr><td><b>Visuels des maquettes</b></td><td>Captures des 6 écrans de la maquette initiale, pour comparer conception et réalisation dans le rapport.</td><td class="st">Terminé</td></tr><tr><td><b>Version finale</b></td><td>147 tests automatisés au vert, application reconstruite, étiquetage de la version v1.0.</td><td class="st">Terminé</td></tr></table>
+<div class="cols">
+<div><h2>Livrables</h2><div class="card"><ul><li>Tutoriel de recette (PDF).</li><li>Fiche technique du projet (PDF).</li><li>Version v1.0 de l’application, installable par une seule commande.</li></ul></div></div>
+<div><h2>Difficultés rencontrées</h2><div class="card"><ul><li>Confusion possible entre l’unité imprimée et l’unité de référence lors de la correction d’une valeur : corrigée par le choix de l’unité de saisie.</li><li>Recette répétable : chaque passage modifie les données de démonstration ; remise à zéro par suppression du dossier et rechargement scripté.</li></ul></div></div>
+</div>
+<h2>Prévu la semaine suivante (S8)</h2><div class="card"><ul><li>Soutenance du projet devant le jury.</li></ul></div>
+<h2>Avancement global</h2><p>Le projet est terminé : l’application a été recettée et corrigée, et l’ensemble des livrables est prêt pour la soutenance.</p>
+</main></body></html>
